@@ -1,0 +1,19 @@
+{
+  "inputDir": "input",
+  "outputDir": "output",
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "crf": 22,
+  "preset": "medium",
+  "audioBitrate": "192k",
+  "theme": "win95",
+  "trail": 0.62,
+  "pixel": 4,
+  "phraseBeats": 8,
+  "cover": "",
+  "coversDir": "covers",
+  "maxDuration": 0,
+  "skipExisting": true,
+  "watchInitial": true
+}

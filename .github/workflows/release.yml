@@ -1,0 +1,53 @@
+name: Build Win64 Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies (win64)
+        run: npm ci
+
+      - name: Pack rhythm-scope-<version>-win64.zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = (Get-Content package.json -Raw -Encoding UTF8 | ConvertFrom-Json).version
+          $name = "rhythm-scope-$ver"
+          $stage = Join-Path $env:RUNNER_TEMP $name
+          if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          foreach ($d in 'bin', 'src', 'web', 'scripts', 'node_modules', 'covers') {
+            Copy-Item -Path $d -Destination (Join-Path $stage $d) -Recurse
+          }
+          foreach ($f in 'package.json', 'package-lock.json', 'scope.config.json', 'README.md', '.gitignore', '启动监听.cmd', '处理一次.cmd', '打开网页生成器.cmd', '生成示例视频.cmd', '自检.cmd', '快速开始.txt') {
+            Copy-Item -Path $f -Destination (Join-Path $stage $f)
+          }
+          $zip = Join-Path $env:RUNNER_TEMP "$name-win64.zip"
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal
+          Copy-Item -Path $zip -Destination "rhythm-scope-$ver-win64.zip"
+          Get-Item "rhythm-scope-$ver-win64.zip" | Select-Object Name, Length
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: RHYTHM SCOPE ${{ github.ref_name }}
+          generate_release_notes: true
+          files: rhythm-scope-*-win64.zip

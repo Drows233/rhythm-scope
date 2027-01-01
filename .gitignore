@@ -1,0 +1,11 @@
+node_modules/
+.scratch/
+.web-output/
+.workbuddy/
+input/
+output/
+*.part.mp4
+*.miora
+npm-debug.log*
+.DS_Store
+Thumbs.db

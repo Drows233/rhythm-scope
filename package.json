@@ -1,0 +1,26 @@
+{
+  "name": "rhythm-scope",
+  "version": "3.9.0",
+  "description": "RHYTHM SCOPE — 把音乐文件自动变成「Windows 95 低色深失真波形 × 3D 旋转封面」宣传视频的本地工具（支持网页拖拽生成）",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "rhythm-scope": "bin/rhythm-scope.js"
+  },
+  "scripts": {
+    "start": "node bin/rhythm-scope.js watch",
+    "watch": "node bin/rhythm-scope.js watch",
+    "once": "node bin/rhythm-scope.js once",
+    "demo": "node scripts/make-demo.mjs && node bin/rhythm-scope.js once --input input --output output --force",
+    "doctor": "node bin/rhythm-scope.js doctor",
+    "web": "node bin/rhythm-scope.js web --open"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "chokidar": "^6.0.1",
+    "ffmpeg-static": "^5.3.0"
+  }
+}

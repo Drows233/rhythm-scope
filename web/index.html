@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>RHYTHM SCOPE 95 · 拖入音乐，生成可视化视频</title>
+  <meta name="description" content="把 MP3 / WAV / FLAC 拖进页面，先看关键帧预览确认，再生成可下载的 Scope 95 音频可视化视频；支持 B 站 16:9 / 抖音 9:16 / 方屏 1:1、720p–4K、60fps、标题字体、封面画面参数、自定义配色与窗口虚化背景。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23008080'/%3E%3Crect x='2' y='3' width='12' height='10' fill='%23c0c0c0'/%3E%3Crect x='3' y='4' width='10' height='2' fill='%23000080'/%3E%3Crect x='3' y='7' width='10' height='5' fill='%23000000'/%3E%3Crect x='4' y='9' width='2' height='2' fill='%2300ff00'/%3E%3Crect x='7' y='8' width='2' height='4' fill='%2300ff00'/%3E%3Crect x='10' y='10' width='2' height='2' fill='%2300ff00'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="desktop">
+    <main class="window" id="app">
+      <div class="titlebar">
+        <div class="titlebar-left">
+          <svg class="app-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges">
+            <rect width="16" height="16" fill="#008080"/>
+            <rect x="2" y="2" width="12" height="12" fill="#c0c0c0"/>
+            <rect x="3" y="3" width="10" height="3" fill="#000080"/>
+            <rect x="3" y="7" width="10" height="5" fill="#000000"/>
+            <rect x="4" y="9" width="2" height="2" fill="#00ff00"/>
+            <rect x="7" y="8" width="2" height="4" fill="#00ff00"/>
+            <rect x="10" y="10" width="2" height="2" fill="#00ff00"/>
+            <rect x="3" y="13" width="10" height="1" fill="#808080"/>
+          </svg>
+          <h1 id="win-title">RHYTHM SCOPE 95 — 音乐可视化生成器</h1>
+        </div>
+        <div class="win-buttons" aria-hidden="true">
+          <span class="win-btn">_</span>
+          <span class="win-btn">□</span>
+          <span class="win-btn">×</span>
+        </div>
+      </div>
+
+      <div class="window-body">
+        <header class="hero">
+          <p class="eyebrow">DRAG · DROP · GENERATE</p>
+          <h2 class="hero-title">把音乐拖进来，立刻生成可视化视频</h2>
+          <p class="lede">拖入 MP3、WAV 或 FLAC，先看几张由成片合成器直接渲染的关键帧预览，确认无误再生成视频。可切换 B 站 16:9 / 抖音 9:16 / 方屏 1:1 画幅、720p / 1080p / 1440p（2K）/ 4K 分辨率与 30 / 60fps 帧率；还能换大标题字体、调 3D 封面画面、调窗口虚化背景，或在预设基础上自定义波表 / 窗口 / 窗口外背景的配色；生成后直接预览、下载。</p>
+        </header>
+
+        <section class="templates" aria-labelledby="tpl-title">
+          <div class="section-head">
+            <h3 id="tpl-title">视觉模板</h3>
+            <span class="section-hint" id="tpl-hint">默认「经典 95」，拖入音频即生效</span>
+          </div>
+          <div class="tpl-grid" id="templates" role="radiogroup" aria-labelledby="tpl-title">
+            <noscript><p class="noscript-note">需要启用 JavaScript 才能选择模板和生成视频。</p></noscript>
+          </div>
+        </section>
+
+        <section class="color-panel" id="color-panel" aria-labelledby="color-title">
+          <div class="section-head">
+            <h3 id="color-title">自定义配色</h3>
+            <span class="section-hint" id="color-hint">在预设基础上微调波表 / 窗口 / 窗口外背景；点上方模板会重置为该预设配色</span>
+          </div>
+          <div class="color-box">
+            <div class="color-group">
+              <p class="color-group-title">波表</p>
+              <div class="color-grid" id="color-wave"></div>
+            </div>
+            <div class="color-group">
+              <p class="color-group-title">窗口</p>
+              <div class="color-grid" id="color-window"></div>
+            </div>
+            <div class="color-group">
+              <p class="color-group-title">窗口外背景</p>
+              <div class="color-grid" id="color-desktop"></div>
+            </div>
+            <div class="color-foot">
+              <button class="btn btn-small" id="color-reset" type="button">恢复预设配色</button>
+              <span class="color-note" id="color-note">当前使用预设配色</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="font-panel" id="font-panel" aria-labelledby="font-title">
+          <div class="section-head">
+            <h3 id="font-title">标题字体</h3>
+            <span class="section-hint" id="font-hint">默认与窗口标题栏小字同款 Tahoma 粗体</span>
+          </div>
+          <div class="font-box">
+            <label class="font-label" for="title-font">歌曲大标题 / 艺人名字体</label>
+            <span class="font-select-wrap">
+              <select id="title-font" class="font-select"></select>
+            </span>
+            <p class="font-desc" id="font-desc"></p>
+          </div>
+        </section>
+
+        <section class="spec-panel" id="spec-panel" aria-labelledby="spec-title">
+          <div class="section-head">
+            <h3 id="spec-title">画幅与帧率</h3>
+            <span class="section-hint" id="spec-hint">B站横屏 16:9 · 720p · 30fps</span>
+          </div>
+          <div class="spec-box">
+            <div class="spec-group">
+              <span class="spec-label" id="lbl-aspect">画幅比例</span>
+              <div class="seg" id="aspect-opts" role="radiogroup" aria-labelledby="lbl-aspect"></div>
+            </div>
+            <div class="spec-group">
+              <span class="spec-label" id="lbl-res">分辨率</span>
+              <div class="seg" id="res-opts" role="radiogroup" aria-labelledby="lbl-res"></div>
+            </div>
+            <div class="spec-group">
+              <span class="spec-label" id="lbl-fps">帧率</span>
+              <div class="seg" id="fps-opts" role="radiogroup" aria-labelledby="lbl-fps"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="cover-panel" id="cover-panel" aria-labelledby="cover-title">
+          <div class="section-head">
+            <h3 id="cover-title">封面画面</h3>
+            <span class="section-hint" id="cover-hint">切换 3D 封面的旋转模式，或调节亮度 / 对比度 / 饱和度 / 尺寸 / 分辨率 / 清晰度；清晰度 0% = 复古（随整帧故障特效），100% = 高清（不受故障特效影响）；改动会刷新预览</span>
+          </div>
+          <div class="cover-box">
+            <div class="mode-row">
+              <span class="mode-label">旋转模式</span>
+              <div class="mode-switch" id="cover-mode" role="radiogroup" aria-label="封面旋转模式">
+                <button class="mode-btn is-active" id="cover-mode-flip" type="button" role="radio" aria-checked="true" data-mode="flip">节奏翻转</button>
+                <button class="mode-btn" id="cover-mode-float" type="button" role="radio" aria-checked="false" data-mode="float">匀速慢转</button>
+              </div>
+            </div>
+            <p class="mode-desc" id="cover-mode-desc">平时轻摆，每到一个乐句绕竖轴完整翻一圈</p>
+            <div class="bg-slider">
+              <label for="cover-bright">亮度 <output id="cover-bright-val" for="cover-bright">100%</output></label>
+              <input id="cover-bright" type="range" min="50" max="150" step="5" value="100">
+            </div>
+            <div class="bg-slider">
+              <label for="cover-contrast">对比度 <output id="cover-contrast-val" for="cover-contrast">100%</output></label>
+              <input id="cover-contrast" type="range" min="50" max="150" step="5" value="100">
+            </div>
+            <div class="bg-slider">
+              <label for="cover-sat">饱和度 <output id="cover-sat-val" for="cover-sat">100%</output></label>
+              <input id="cover-sat" type="range" min="0" max="200" step="5" value="100">
+            </div>
+            <div class="bg-slider">
+              <label for="cover-scale">封面尺寸 <output id="cover-scale-val" for="cover-scale">100%</output></label>
+              <input id="cover-scale" type="range" min="70" max="115" step="5" value="100">
+            </div>
+            <div class="bg-slider">
+              <label for="cover-res">封面分辨率 <output id="cover-res-val" for="cover-res">100%</output></label>
+              <input id="cover-res" type="range" min="25" max="200" step="5" value="100">
+            </div>
+            <div class="bg-slider">
+              <label for="cover-q">封面清晰度 <output id="cover-q-val" for="cover-q">复古</output></label>
+              <input id="cover-q" type="range" min="0" max="100" step="5" value="0">
+            </div>
+            <div class="bg-btns">
+              <button class="btn btn-small" id="cover-defaults" type="button">恢复默认封面参数</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="fx-panel" id="fx-panel" aria-labelledby="fx-title">
+          <div class="section-head">
+            <h3 id="fx-title">失真特效</h3>
+            <span class="section-hint" id="fx-hint">勾选 = 启用故障效果；「视觉动态程度」控制特效随节奏的反应幅度 —— 改动会刷新预览</span>
+          </div>
+          <div class="fx-box">
+            <div class="fx-slider">
+              <label for="fx-dynamics">视觉动态程度 <output id="fx-dynamics-val" for="fx-dynamics">100%</output></label>
+              <input id="fx-dynamics" type="range" min="0" max="200" step="10" value="100">
+            </div>
+            <div class="fx-grid" id="fx-grid" role="group" aria-label="失真特效开关"></div>
+            <div class="fx-foot">
+              <button class="btn btn-small" id="fx-all" type="button">全部启用</button>
+              <span class="fx-note" id="fx-note"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-panel" id="bg-panel" aria-labelledby="bg-title">
+          <div class="section-head">
+            <h3 id="bg-title">窗口虚化背景</h3>
+            <span class="section-hint" id="bg-hint">可选 —— 拖入或选择一张图片，铺在视频窗口内做虚化底图</span>
+          </div>
+          <div class="bg-box">
+            <div class="bg-drop" id="bg-dropzone" role="button" tabindex="0" aria-label="拖入或点击选择图片，作为视频窗口内的虚化背景">
+              <div class="bg-thumb" id="bg-thumb" aria-hidden="true"><span class="bg-thumb-empty">IMG</span></div>
+              <div class="bg-drop-copy">
+                <p class="bg-drop-title" id="bg-drop-title">拖入图片 / 点击选择</p>
+                <p class="bg-drop-sub" id="bg-drop-sub">PNG · JPG · WebP · BMP · GIF · 最大 20 MB</p>
+                <p class="bg-drop-name" id="bg-drop-name" hidden></p>
+              </div>
+            </div>
+            <input id="bg-input" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.gif,image/png,image/jpeg,image/webp,image/bmp,image/gif" hidden>
+            <div class="bg-controls" id="bg-controls" aria-label="虚化效果设置">
+              <div class="bg-slider">
+                <label for="bg-blur">虚化强度 <output id="bg-blur-val" for="bg-blur">16</output></label>
+                <input id="bg-blur" type="range" min="0" max="40" step="1" value="16" disabled>
+              </div>
+              <div class="bg-slider">
+                <label for="bg-dim">压暗 <output id="bg-dim-val" for="bg-dim">35%</output></label>
+                <input id="bg-dim" type="range" min="0" max="80" step="5" value="35" disabled>
+              </div>
+              <div class="bg-slider">
+                <label for="bg-sat">饱和度 <output id="bg-sat-val" for="bg-sat">100%</output></label>
+                <input id="bg-sat" type="range" min="0" max="200" step="5" value="100" disabled>
+              </div>
+              <div class="bg-slider">
+                <label for="bg-res">背景分辨率 <output id="bg-res-val" for="bg-res">100%</output></label>
+                <input id="bg-res" type="range" min="5" max="100" step="5" value="100" disabled>
+              </div>
+              <div class="bg-slider">
+                <label for="bg-q">背景清晰度 <output id="bg-q-val" for="bg-q">复古</output></label>
+                <input id="bg-q" type="range" min="0" max="100" step="5" value="0" disabled>
+              </div>
+              <div class="bg-btns">
+                <button class="btn btn-small" id="bg-defaults" type="button" disabled>恢复默认虚化</button>
+                <button class="btn btn-small" id="bg-remove" type="button" hidden>移除背景</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="drop-section" id="drop-section" aria-label="上传音频">
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="把 MP3、WAV 或 FLAC 音频拖到这里，或点击选择文件">
+            <div class="scope-screen" aria-hidden="true">
+              <canvas id="idle-wave" width="96" height="24"></canvas>
+              <span class="scope-tag">DROP TO GENERATE</span>
+            </div>
+            <div class="dz-copy">
+              <p class="dz-title" id="dz-title">把 MP3 / WAV / FLAC 拖到这里</p>
+              <p class="dz-sub" id="dz-sub"><span id="dz-sub-text">或</span> <span class="dz-link" id="dz-link">点击选择文件</span></p>
+              <p class="dz-hint" id="dz-hint">音频最大 200 MB · 图片最大 20 MB · 也可把图片一起拖进来当虚化背景</p>
+            </div>
+            <input id="file-input" type="file" accept=".mp3,.wav,.flac,audio/mpeg,audio/wav,audio/flac,audio/x-flac" hidden>
+          </div>
+        </section>
+
+        <section class="confirm-panel" id="confirm-panel" hidden aria-live="polite">
+          <div class="section-head">
+            <h3>生成前预览确认</h3>
+            <span class="section-hint" id="confirm-hint">先确认画面，再生成视频</span>
+          </div>
+          <div class="confirm-box" id="confirm-box">
+            <div class="confirm-stage-wrap" id="confirm-stage-wrap">
+              <div class="confirm-stage" id="confirm-stage" style="aspect-ratio: 16 / 9;">
+                <img id="confirm-frame" alt="生成前的关键帧预览" hidden>
+                <div class="confirm-loading" id="confirm-loading">
+                  <span class="confirm-spin" aria-hidden="true"></span>
+                  <p id="confirm-loading-text">正在生成预览画面…</p>
+                </div>
+              </div>
+            </div>
+            <div class="confirm-side">
+              <div class="confirm-info">
+                <p class="confirm-song" id="confirm-song">—</p>
+                <p class="confirm-meta" id="confirm-meta"></p>
+              </div>
+              <div class="confirm-thumbs" id="confirm-thumbs" role="tablist" aria-label="关键帧预览"></div>
+              <p class="confirm-note" id="confirm-note">预览由与成片完全相同的合成器渲染，同一时刻的画面与最终视频逐像素一致。改模板、配色、字体、画幅、帧率、封面或虚化背景会即时刷新预览；确认后再点「确认并生成视频」。</p>
+              <div class="confirm-actions">
+                <button class="btn btn-primary" id="confirm-generate" type="button" disabled>确认并生成视频</button>
+                <button class="btn" id="confirm-reselect" type="button">换一个音频</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="status-panel" id="status-panel" hidden aria-live="polite" aria-atomic="true">
+          <div class="status-row">
+            <span class="status-icon" id="status-icon" aria-hidden="true">▲</span>
+            <div class="status-main">
+              <p class="status-title" id="status-title"></p>
+              <p class="status-detail" id="status-detail"></p>
+              <div class="progress" id="progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress-bar" id="progress-bar"></div>
+              </div>
+              <div class="error-actions" id="error-actions" hidden>
+                <button class="btn" id="error-retry" type="button" hidden>重试</button>
+                <button class="btn" id="error-reselect" type="button">重新选择文件</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="result-panel" id="result-panel" hidden aria-live="polite">
+          <div class="result-head">
+            <span class="result-badge" aria-hidden="true">✓</span>
+            <div class="result-titles">
+              <p class="result-title">生成完成</p>
+              <p class="result-file" id="result-file"></p>
+            </div>
+            <span class="result-tpl" id="result-tpl"></span>
+          </div>
+
+          <div class="video-frame" id="video-frame">
+            <video id="preview" controls playsinline preload="metadata"></video>
+            <button class="play-cover" id="play-cover" type="button" aria-label="播放预览">
+              <span class="play-pixel" aria-hidden="true"></span>
+              <span class="play-text">点击播放预览</span>
+            </button>
+          </div>
+
+          <ul class="meta-list" id="result-meta"></ul>
+
+          <div class="result-actions">
+            <a class="btn btn-primary" id="download-btn" href="#" download>下载 MP4</a>
+            <button class="btn" id="reset-btn" type="button">再做一个</button>
+            <span class="actions-note">改模板 / 配色 / 字体 / 画幅 / 帧率 / 封面 / 虚化背景后会先刷新预览，确认后再重新生成</span>
+          </div>
+        </section>
+      </div>
+
+      <footer class="statusbar">
+        <span class="sb-cell sb-grow" id="statusbar-text">就绪 — 等待拖入音频</span>
+        <span class="sb-cell">MP3 · WAV · FLAC</span>
+        <span class="sb-cell">本机生成</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="drop-veil" id="drop-veil" hidden aria-hidden="true">
+    <div class="drop-veil-box">
+      <div class="veil-arrow">↓</div>
+      <p>松开鼠标，开始生成</p>
+      <small>音频 MP3 / WAV / FLAC · 图片 PNG / JPG / WebP 等（作为窗口虚化背景）</small>
+    </div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
